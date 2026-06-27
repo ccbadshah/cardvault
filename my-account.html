@@ -248,7 +248,7 @@
     @media (max-width: 620px) {
       .nav,
       main {
-        width: min(100% - 28px, 1504px);
+        width: min(1504px, calc(100% - 28px));
       }
 
       .nav {
@@ -277,6 +277,87 @@
         padding: 22px 18px;
       }
     }
+    .nav-menu-toggle {
+      display: none;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      gap: 5px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.055);
+      padding: 9px;
+      transition: background var(--ease), border-color var(--ease), transform var(--ease);
+    }
+
+    .nav-menu-toggle span {
+      width: 20px;
+      height: 2px;
+      display: block;
+      border-radius: 999px;
+      background: currentColor;
+      transition: transform var(--ease), opacity var(--ease);
+    }
+
+    .nav-menu-toggle:hover {
+      transform: translateY(-2px);
+      border-color: rgba(198, 31, 43, 0.7);
+      background: rgba(139, 16, 24, 0.22);
+    }
+
+    body.nav-drawer-open .nav-menu-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    body.nav-drawer-open .nav-menu-toggle span:nth-child(2) { opacity: 0; }
+    body.nav-drawer-open .nav-menu-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    @media (max-width: 620px) {
+      .nav {
+        min-height: 64px;
+        align-items: center;
+        flex-direction: row;
+        padding: 0;
+      }
+
+      .nav-menu-toggle {
+        display: grid;
+        margin-left: auto;
+        position: relative;
+        z-index: 42;
+      }
+
+      .nav-actions {
+        position: fixed;
+        inset: 0 0 0 auto;
+        z-index: 40;
+        width: min(82vw, 310px);
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 86px 18px 22px;
+        border-left: 1px solid var(--line);
+        background: rgba(10, 10, 10, 0.98);
+        box-shadow: -28px 0 72px rgba(0, 0, 0, 0.46);
+        transform: translateX(110%);
+        transition: transform var(--ease);
+      }
+
+      body.nav-drawer-open .nav-actions { display: flex; transform: translateX(0); }
+      body:not(.nav-drawer-open) .nav-actions { display: none; }
+      body.nav-drawer-open .site-header { z-index: 60; }
+
+      body.nav-drawer-open::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 30;
+        background: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(4px);
+      }
+    }
+
     .whatsapp-float {
       position: fixed;
       right: 18px;
@@ -323,6 +404,11 @@
         <span class="brand-mark__icon">CV</span>
         <span>CardVault</span>
       </a>
+      <button class="nav-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navActions">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
       <div class="nav-actions" id="navActions"></div>
     </nav>
   </header>
@@ -434,6 +520,36 @@
       `;
     }
 
+    function setupMobileMenu() {
+      const nav = document.querySelector(".nav");
+      const toggle = document.querySelector(".nav-menu-toggle");
+      const menu = document.querySelector(".nav-actions");
+      if (!nav || !toggle || !menu) return;
+
+      function setMenu(open) {
+        document.body.classList.toggle("nav-drawer-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      }
+
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        setMenu(!document.body.classList.contains("nav-drawer-open"));
+      });
+
+      document.addEventListener("click", (event) => {
+        if (document.body.classList.contains("nav-drawer-open") && !nav.contains(event.target)) setMenu(false);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") setMenu(false);
+      });
+
+      menu.addEventListener("click", (event) => {
+        if (event.target.closest("a, button")) setMenu(false);
+      });
+    }
+
     function renderDashboard() {
       const session = readSession();
       if (!session) {
@@ -460,6 +576,7 @@
     });
 
     renderNav();
+    setupMobileMenu();
     renderDashboard();
   </script>
   <a class="whatsapp-float" href="http://wa.me/923390155024" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">

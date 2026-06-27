@@ -220,8 +220,14 @@
     .auth-status.is-success { color: var(--success); }
 
     @media (max-width: 520px) {
-      .auth-page { width: min(100% - 28px, 420px); }
-      .auth-card { padding: 24px 20px; }
+      .auth-page { width: min(420px, calc(100% - 28px)); }
+      .auth-card {
+        min-width: 0;
+        overflow: hidden;
+        padding: 24px 20px;
+      }
+      .intro { font-size: 0.96rem; }
+      .input-wrap { min-width: 0; }
     }
     .whatsapp-float {
       position: fixed;
