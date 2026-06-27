@@ -1,0 +1,1139 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deposit | CardVault</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --color-bg: #080808;
+      --color-text: #f8f5ea;
+      --color-muted: #aeb8ca;
+      --color-panel: rgba(255, 255, 255, 0.08);
+      --color-panel-strong: rgba(255, 255, 255, 0.13);
+      --color-line: rgba(255, 255, 255, 0.16);
+      --color-accent: #8b1018;
+      --color-blue: #c61f2b;
+      --method-color: #24C79A;
+      --shadow-soft: 0 24px 80px rgba(0, 0, 0, 0.35);
+      --ease: 300ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--color-text);
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(198, 31, 43, 0.18), transparent 30%),
+        radial-gradient(circle at 82% 22%, rgba(139, 16, 24, 0.14), transparent 34%),
+        radial-gradient(circle at 50% 86%, rgba(198, 31, 43, 0.1), transparent 35%),
+        var(--color-bg);
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--color-line);
+      background: rgba(10, 15, 30, 0.72);
+      backdrop-filter: blur(20px);
+    }
+
+    .nav {
+      width: min(1180px, calc(100% - 40px));
+      min-height: 74px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .brand-mark,
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--color-text);
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      min-width: fit-content;
+    }
+
+    .brand-mark__icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(139, 16, 24, 0.46);
+      border-radius: 8px;
+      color: #080808;
+      background: linear-gradient(135deg, #d64a54, var(--color-accent) 48%, #5a080d);
+      box-shadow: 0 0 24px rgba(139, 16, 24, 0.32);
+    }
+
+    .nav-link {
+      min-height: 40px;
+      padding: 0 14px;
+      border: 1px solid var(--color-line);
+      border-radius: 8px;
+      background: var(--color-panel);
+      backdrop-filter: blur(18px);
+      transition: transform var(--ease), border-color var(--ease), background var(--ease);
+    }
+
+    .nav-link:hover {
+      transform: translateY(-2px);
+      border-color: rgba(139, 16, 24, 0.58);
+      background: var(--color-panel-strong);
+    }
+
+    .wallet-balance {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(139, 16, 24, 0.42);
+      border-radius: 8px;
+      color: #080808;
+      background: linear-gradient(135deg, #d64a54, var(--color-accent));
+      padding: 0 14px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 0 24px rgba(139, 16, 24, 0.18);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    main {
+      width: min(1180px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: clamp(44px, 7vw, 84px) 0 72px;
+    }
+
+    .page-head {
+      display: grid;
+      gap: 18px;
+      justify-items: center;
+      margin-bottom: 28px;
+      text-align: center;
+    }
+
+    .kicker {
+      width: fit-content;
+      padding: 8px 12px;
+      border: 1px solid rgba(139, 16, 24, 0.36);
+      border-radius: 8px;
+      color: var(--color-accent);
+      background: rgba(139, 16, 24, 0.09);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.55rem, 7vw, 5.4rem);
+      line-height: 0.95;
+      font-weight: 900;
+      letter-spacing: 0;
+      background: linear-gradient(110deg, #fff1f2 0%, var(--color-accent) 32%, #f8f5ea 56%, var(--color-blue) 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: headlineShift 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes headlineShift {
+      from { background-position: 0% center; }
+      to { background-position: 100% center; }
+    }
+
+    .page-head p {
+      max-width: 650px;
+      margin: 0;
+      color: var(--color-muted);
+      font-size: clamp(1rem, 1.8vw, 1.18rem);
+      line-height: 1.7;
+    }
+
+    .deposit-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      color: var(--color-blue);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .deposit-shell {
+      overflow: hidden;
+      border: 1px solid var(--color-line);
+      border-radius: 28px;
+      background:
+        radial-gradient(circle at 82% 20%, rgba(198, 31, 43, 0.12), transparent 28%),
+        rgba(12, 18, 34, 0.72);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(24px);
+    }
+
+    .deposit-grid {
+      display: grid;
+      grid-template-columns: 255px minmax(0, 1fr);
+      min-height: 430px;
+    }
+
+    .deposit-methods {
+      display: grid;
+      align-content: start;
+      gap: 12px;
+      padding: 28px 16px;
+      border-right: 1px solid var(--color-line);
+      background: rgba(5, 9, 21, 0.28);
+    }
+
+    .method-button {
+      min-height: 56px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--color-muted);
+      background: transparent;
+      padding: 0 18px;
+      font-weight: 800;
+      text-align: left;
+      transition: transform var(--ease), color var(--ease), background var(--ease), border-color var(--ease);
+    }
+
+    .method-button:hover,
+    .method-button.is-active {
+      color: var(--color-text);
+      border-color: rgba(198, 31, 43, 0.25);
+      background: linear-gradient(135deg, rgba(198, 31, 43, 0.16), rgba(25, 180, 160, 0.12));
+      transform: translateX(4px);
+    }
+
+    .method-icon {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      color: #08111f;
+      background: var(--method-color);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--method-color) 44%, transparent);
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .deposit-content {
+      padding: clamp(26px, 5vw, 48px);
+      display: grid;
+      gap: 32px;
+    }
+
+    .deposit-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .deposit-heading h2 {
+      margin: 0;
+      font-size: clamp(1.7rem, 4vw, 2.45rem);
+      line-height: 1.1;
+    }
+
+    .deposit-heading strong {
+      color: var(--method-color);
+    }
+
+    .deposit-status {
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(44, 224, 142, 0.32);
+      border-radius: 999px;
+      color: #42f5a7;
+      background: rgba(44, 224, 142, 0.1);
+      padding: 0 14px;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .deposit-status::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .deposit-main {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 34px;
+      align-items: start;
+    }
+
+    .qr-card {
+      width: 150px;
+      height: 150px;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(9, 1fr);
+      gap: 4px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #ffffff;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    }
+
+    .qr-card.has-image {
+      display: block;
+      padding: 8px;
+    }
+
+    .qr-card img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .qr-dot {
+      border-radius: 2px;
+      background: #080808;
+      opacity: 0;
+    }
+
+    .qr-dot.is-filled {
+      opacity: 1;
+    }
+
+    .wallet-block {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .wallet-label,
+    .deposit-minimum {
+      color: var(--color-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .account-confirm-name {
+      display: none;
+      color: var(--color-muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    .account-confirm-name.is-visible {
+      display: block;
+    }
+
+    .account-confirm-name strong {
+      color: var(--color-text);
+    }
+
+    .wallet-box {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 58px;
+      padding: 7px;
+      border: 1px solid var(--color-line);
+      border-radius: 14px;
+      background: rgba(3, 7, 18, 0.72);
+    }
+
+    .wallet-address {
+      overflow: hidden;
+      padding-left: 12px;
+      color: var(--color-text);
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .copy-button {
+      min-height: 42px;
+      border: 0;
+      border-radius: 12px;
+      color: #06111f;
+      background: linear-gradient(135deg, #d64a54, #c61f2b);
+      padding: 0 18px;
+      font-weight: 900;
+      transition: transform var(--ease), filter var(--ease);
+    }
+
+    .copy-button:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+    }
+
+    .deposit-minimum strong {
+      color: var(--color-text);
+    }
+
+    .deposit-info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .deposit-note {
+      min-height: 112px;
+      padding: 20px;
+      border: 1px solid var(--color-line);
+      border-radius: 18px;
+      background: var(--color-panel);
+      color: var(--color-muted);
+      line-height: 1.5;
+    }
+
+    .deposit-note strong {
+      color: var(--color-text);
+    }
+
+    .proof-panel {
+      display: grid;
+      gap: 16px;
+      padding: 22px;
+      border: 1px solid var(--color-line);
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, rgba(198, 31, 43, 0.11), rgba(139, 16, 24, 0.06)),
+        var(--color-panel);
+      backdrop-filter: blur(18px);
+    }
+
+    .proof-panel h3 {
+      margin: 0;
+      font-size: clamp(1.2rem, 2.4vw, 1.65rem);
+      line-height: 1.2;
+    }
+
+    .proof-panel p {
+      margin: 0;
+      color: var(--color-muted);
+      line-height: 1.55;
+    }
+
+    .proof-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: end;
+    }
+
+    .proof-field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .proof-field label {
+      color: var(--color-muted);
+      font-size: 0.76rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .proof-field input {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid var(--color-line);
+      border-radius: 12px;
+      color: var(--color-text);
+      background: rgba(3, 7, 18, 0.72);
+      padding: 0 14px;
+      outline: none;
+      transition: border-color var(--ease), box-shadow var(--ease);
+    }
+
+    .proof-field input:focus {
+      border-color: var(--color-blue);
+      box-shadow: 0 0 0 4px rgba(198, 31, 43, 0.18);
+    }
+
+    .upload-control {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px dashed rgba(198, 31, 43, 0.5);
+      border-radius: 12px;
+      color: var(--color-text);
+      background: rgba(3, 7, 18, 0.42);
+      padding: 0 14px;
+      cursor: pointer;
+      transition: border-color var(--ease), background var(--ease);
+    }
+
+    .upload-control:hover {
+      border-color: var(--color-accent);
+      background: rgba(139, 16, 24, 0.08);
+    }
+
+    .upload-control input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .upload-text {
+      overflow: hidden;
+      color: var(--color-muted);
+      font-size: 0.88rem;
+      font-weight: 800;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .upload-badge {
+      flex: 0 0 auto;
+      color: #06111f;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #d64a54, #c61f2b);
+      padding: 6px 10px;
+      font-size: 0.72rem;
+      font-weight: 900;
+    }
+
+    .submit-proof {
+      min-height: 48px;
+      border: 0;
+      border-radius: 12px;
+      color: #08111f;
+      background: linear-gradient(135deg, #d64a54, var(--color-accent));
+      padding: 0 22px;
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform var(--ease), filter var(--ease);
+    }
+
+    .submit-proof:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .proof-preview {
+      display: none;
+      grid-template-columns: 86px minmax(0, 1fr);
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--color-line);
+      border-radius: 14px;
+      background: rgba(3, 7, 18, 0.44);
+    }
+
+    .proof-preview.is-visible {
+      display: grid;
+    }
+
+    .proof-preview img {
+      width: 86px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .proof-preview strong {
+      display: block;
+      overflow: hidden;
+      color: var(--color-text);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .proof-preview span,
+    .proof-status {
+      color: var(--color-muted);
+      font-size: 0.86rem;
+    }
+
+    .proof-status {
+      min-height: 20px;
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .proof-status.is-success {
+      color: #42f5a7;
+    }
+
+    .proof-status.is-error {
+      color: #ff8a8a;
+    }
+
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .trust-card {
+      min-height: 120px;
+      display: grid;
+      place-items: center;
+      gap: 12px;
+      padding: 20px;
+      border: 1px solid var(--color-line);
+      border-radius: 18px;
+      background: var(--color-panel);
+      color: color-mix(in srgb, var(--color-blue) 76%, var(--color-text));
+      text-align: center;
+      backdrop-filter: blur(18px);
+    }
+
+    .trust-icon {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: var(--color-accent);
+      background: rgba(198, 31, 43, 0.16);
+      font-size: 1.2rem;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1020px) {
+      .deposit-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .deposit-methods {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        border-right: 0;
+        border-bottom: 1px solid var(--color-line);
+      }
+
+      .method-button:hover,
+      .method-button.is-active {
+        transform: translateY(-2px);
+      }
+
+      .trust-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .nav,
+      main {
+        width: min(1180px, calc(100% - 28px));
+      }
+
+      .nav {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 0;
+      }
+
+      .nav-actions > * {
+        min-width: 0;
+        width: 100%;
+        justify-content: center;
+      }
+
+      .nav-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .deposit-shell {
+        border-radius: 20px;
+      }
+
+      .deposit-methods,
+      .deposit-main,
+      .deposit-info-grid,
+      .proof-form,
+      .trust-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .deposit-methods {
+        padding: 16px;
+      }
+
+      .deposit-content {
+        padding: 22px 16px;
+      }
+
+      .deposit-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .qr-card {
+        justify-self: center;
+      }
+
+      .wallet-box {
+        grid-template-columns: 1fr;
+      }
+
+      .wallet-address {
+        padding: 8px 10px 0;
+        white-space: normal;
+        word-break: break-all;
+      }
+    }
+    .whatsapp-float {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 1000;
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow: 0 16px 34px rgba(18, 140, 126, .32);
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+    .whatsapp-float:hover {
+      transform: translateY(-4px) scale(1.04);
+      box-shadow: 0 20px 42px rgba(18, 140, 126, .42);
+    }
+
+    .whatsapp-float svg {
+      width: 27px;
+      height: 27px;
+      fill: currentColor;
+    }
+
+    @media (max-width: 520px) {
+      .whatsapp-float {
+        right: 14px;
+        bottom: 14px;
+        width: 44px;
+        height: 44px;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand-mark" href="index.html" aria-label="CardVault home">
+        <span class="brand-mark__icon">CV</span>
+        <span>CardVault</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link" href="cards.html">Cards</a>
+        <a class="nav-link" href="deposit.html">Deposit</a>
+        <a class="nav-link" href="login.html">Login</a>
+        <a class="nav-link" href="signup.html">Sign Up</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head" aria-labelledby="pageTitle">
+      <p class="kicker">CardVault balance</p>
+      <h1 id="pageTitle">Deposit Credits</h1>
+      <p>Add funds to your CardVault wallet, then use your balance to buy premium payment cards from the gallery.</p>
+    </section>
+
+    <section aria-labelledby="depositTitle">
+      <div class="deposit-kicker">Blockchain secure gateway</div>
+      <div class="deposit-shell">
+        <div class="deposit-grid">
+          <aside class="deposit-methods" id="depositMethods" aria-label="Deposit methods"></aside>
+          <div class="deposit-content">
+            <div>
+              <div class="deposit-heading">
+                <h2 id="depositTitle">Pay with <strong id="depositMethodName">USDT</strong></h2>
+                <span class="deposit-status">Awaiting deposit</span>
+              </div>
+              <div class="deposit-main">
+                <div class="qr-card" id="qrCard" aria-label="Deposit QR code preview"></div>
+                <div class="wallet-block">
+                  <span class="wallet-label" id="walletLabel">USDT TRC20 Wallet Address</span>
+                  <div class="wallet-box">
+                    <span class="wallet-address" id="walletAddress"></span>
+                    <button class="copy-button" id="copyWallet" type="button">Copy</button>
+                  </div>
+                  <span class="deposit-minimum">Minimum Deposit: <strong id="depositMinimum">$50.00</strong></span>
+                  <span class="account-confirm-name" id="accountConfirmName">Confirm name: <strong></strong></span>
+                </div>
+              </div>
+            </div>
+            <div class="deposit-info-grid">
+              <div class="deposit-note">
+                <strong>Note:</strong> Credits are added after 1 network confirmation. Deposit $50+ to activate your CardVault balance.
+              </div>
+              <div class="deposit-note">
+                <strong>Bonus:</strong> Get 10% extra wallet credit on deposits above $500.
+              </div>
+            </div>
+            <form class="proof-panel" id="proofForm" aria-label="Submit deposit proof">
+              <div>
+                <h3>Submit Payment Proof</h3>
+                <p>Enter the amount you sent and upload a screenshot of the completed transaction for review.</p>
+              </div>
+              <div class="proof-form">
+                <div class="proof-field">
+                  <label for="paymentAmount">Payment amount</label>
+                  <input id="paymentAmount" name="paymentAmount" type="number" min="50" step="0.01" placeholder="50.00" inputmode="decimal" required>
+                </div>
+                <div class="proof-field">
+                  <label for="paymentScreenshot">Payment screenshot</label>
+                  <label class="upload-control" for="paymentScreenshot">
+                    <span class="upload-text" id="uploadText">Upload screenshot</span>
+                    <span class="upload-badge">Browse</span>
+                    <input id="paymentScreenshot" name="paymentScreenshot" type="file" accept="image/png,image/jpeg,image/webp" required>
+                  </label>
+                </div>
+                <button class="submit-proof" type="submit">Submit Proof</button>
+              </div>
+              <div class="proof-preview" id="proofPreview" aria-live="polite">
+                <img id="proofImage" alt="Payment screenshot preview">
+                <div>
+                  <strong id="proofFileName">Screenshot selected</strong>
+                  <span id="proofFileMeta"></span>
+                </div>
+              </div>
+              <p class="proof-status" id="proofStatus" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="trust-grid" aria-label="Deposit guarantees">
+        <div class="trust-card">
+          <span class="trust-icon">$</span>
+          <span>Secure Vendor Escrow</span>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">24</span>
+          <span>24/7 Priority Support</span>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">ID</span>
+          <span>Total Privacy Guaranteed</span>
+        </div>
+        <div class="trust-card">
+          <span class="trust-icon">*</span>
+          <span>Verified User Reviews</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function getWalletBalance() {
+      const balance = Number(localStorage.getItem("cardvaultWalletBalance") || "0");
+      return Number.isFinite(balance) ? balance : 0;
+    }
+
+    function formatWalletBalance() {
+      return `$${getWalletBalance().toFixed(2)}`;
+    }
+
+    function renderAccountNav() {
+      const navActions = document.querySelector(".nav-actions");
+      const session = JSON.parse(localStorage.getItem("cardvaultSession") || "null");
+      if (!navActions) return;
+
+      if (session) {
+        navActions.innerHTML = `
+          <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link" href="cards.html">Cards</a>
+          <a class="nav-link" href="deposit.html">Deposit</a>
+          <a class="nav-link" href="my-account.html">My Account</a>
+          <span class="wallet-balance">Balance ${formatWalletBalance()}</span>
+        `;
+      } else {
+        navActions.innerHTML = `
+          <a class="nav-link" href="index.html">Home</a>
+          <a class="nav-link" href="cards.html">Cards</a>
+          <a class="nav-link" href="deposit.html">Deposit</a>
+          <a class="nav-link" href="login.html">Login</a>
+          <a class="nav-link" href="signup.html">Sign Up</a>
+        `;
+      }
+    }
+
+    const depositMethods = [
+      {
+        name: "USDT",
+        symbol: "USDT",
+        icon: "T",
+        color: "#24C79A",
+        label: "USDT TRC20 Wallet Address",
+        address: "TAaa47sC4JJGjfq63ZMo8qJy9Dgx3QHThd",
+        minimum: "$50.00",
+        qrImage: "assets/usdt-trc20-qr.png"
+      },
+      {
+        name: "Binance ID",
+        symbol: "BINANCE",
+        icon: "B",
+        color: "#F0B90B",
+        label: "Binance ID",
+        address: "771038363",
+        minimum: "$50.00",
+        confirmName: "ccbadshah"
+      }
+    ];
+
+    const state = {
+      depositIndex: 0
+    };
+
+    const depositMethodsEl = document.getElementById("depositMethods");
+    const depositMethodName = document.getElementById("depositMethodName");
+    const walletLabel = document.getElementById("walletLabel");
+    const walletAddress = document.getElementById("walletAddress");
+    const depositMinimum = document.getElementById("depositMinimum");
+    const accountConfirmName = document.getElementById("accountConfirmName");
+    const qrCard = document.getElementById("qrCard");
+    const copyWallet = document.getElementById("copyWallet");
+    const proofForm = document.getElementById("proofForm");
+    const paymentAmount = document.getElementById("paymentAmount");
+    const paymentScreenshot = document.getElementById("paymentScreenshot");
+    const uploadText = document.getElementById("uploadText");
+    const proofPreview = document.getElementById("proofPreview");
+    const proofImage = document.getElementById("proofImage");
+    const proofFileName = document.getElementById("proofFileName");
+    const proofFileMeta = document.getElementById("proofFileMeta");
+    const proofStatus = document.getElementById("proofStatus");
+
+    function renderDepositMethods() {
+      depositMethodsEl.innerHTML = "";
+      depositMethods.forEach((method, index) => {
+        const button = document.createElement("button");
+        button.className = "method-button";
+        button.type = "button";
+        button.style.setProperty("--method-color", method.color);
+        button.setAttribute("aria-pressed", String(index === state.depositIndex));
+        if (index === state.depositIndex) {
+          button.classList.add("is-active");
+        }
+        button.innerHTML = `
+          <span class="method-icon">${method.icon}</span>
+          <span>${method.name}</span>
+        `;
+        button.addEventListener("click", () => {
+          state.depositIndex = index;
+          renderDeposit();
+        });
+        depositMethodsEl.appendChild(button);
+      });
+    }
+
+    function renderQrPattern(seedText) {
+      qrCard.innerHTML = "";
+      qrCard.classList.remove("has-image");
+      let seed = 0;
+      for (const character of seedText) {
+        seed = (seed + character.charCodeAt(0) * 17) % 997;
+      }
+
+      for (let index = 0; index < 81; index += 1) {
+        const dot = document.createElement("span");
+        dot.className = "qr-dot";
+        const row = Math.floor(index / 9);
+        const col = index % 9;
+        const finder = (row < 3 && col < 3) || (row < 3 && col > 5) || (row > 5 && col < 3);
+        const filled = finder || ((index * 13 + seed + row * col) % 5 < 2);
+        dot.classList.toggle("is-filled", filled);
+        qrCard.appendChild(dot);
+      }
+    }
+
+    function renderQr(method) {
+      if (method.qrImage) {
+        qrCard.innerHTML = `<img src="${method.qrImage}" alt="${method.name} QR code">`;
+        qrCard.classList.add("has-image");
+        return;
+      }
+
+      renderQrPattern(method.address);
+    }
+
+    function renderDeposit() {
+      const method = depositMethods[state.depositIndex];
+      document.documentElement.style.setProperty("--method-color", method.color);
+      depositMethodName.textContent = method.name;
+      depositMethodName.style.color = method.color;
+      walletLabel.textContent = method.label;
+      walletAddress.textContent = method.address;
+      depositMinimum.textContent = method.minimum;
+      accountConfirmName.classList.toggle("is-visible", Boolean(method.confirmName));
+      accountConfirmName.querySelector("strong").textContent = method.confirmName || "";
+      copyWallet.textContent = "Copy";
+      renderDepositMethods();
+      renderQr(method);
+    }
+
+    copyWallet.addEventListener("click", async () => {
+      const method = depositMethods[state.depositIndex];
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(method.address);
+        } else {
+          const helper = document.createElement("textarea");
+          helper.value = method.address;
+          helper.setAttribute("readonly", "");
+          helper.style.position = "fixed";
+          helper.style.opacity = "0";
+          document.body.appendChild(helper);
+          helper.select();
+          document.execCommand("copy");
+          helper.remove();
+        }
+        copyWallet.textContent = "Copied";
+        window.setTimeout(() => {
+          copyWallet.textContent = "Copy";
+        }, 1400);
+      } catch {
+        copyWallet.textContent = "Copy failed";
+        window.setTimeout(() => {
+          copyWallet.textContent = "Copy";
+        }, 1400);
+      }
+    });
+
+    paymentScreenshot.addEventListener("change", () => {
+      const file = paymentScreenshot.files[0];
+      proofStatus.textContent = "";
+      proofStatus.className = "proof-status";
+
+      if (!file) {
+        uploadText.textContent = "Upload screenshot";
+        proofPreview.classList.remove("is-visible");
+        proofImage.removeAttribute("src");
+        return;
+      }
+
+      if (!file.type.startsWith("image/")) {
+        uploadText.textContent = "Upload screenshot";
+        proofPreview.classList.remove("is-visible");
+        proofStatus.textContent = "Please upload a PNG, JPG, or WebP screenshot.";
+        proofStatus.classList.add("is-error");
+        paymentScreenshot.value = "";
+        return;
+      }
+
+      uploadText.textContent = file.name;
+      proofFileName.textContent = file.name;
+      proofFileMeta.textContent = `${(file.size / 1024).toFixed(1)} KB selected`;
+      proofImage.src = URL.createObjectURL(file);
+      proofPreview.classList.add("is-visible");
+    });
+
+    proofForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const amount = Number(paymentAmount.value);
+      const file = paymentScreenshot.files[0];
+      proofStatus.className = "proof-status";
+
+      if (!amount || amount < 50) {
+        proofStatus.textContent = "Minimum payment amount is $50.00.";
+        proofStatus.classList.add("is-error");
+        paymentAmount.focus();
+        return;
+      }
+
+      if (!file) {
+        proofStatus.textContent = "Please upload your payment screenshot.";
+        proofStatus.classList.add("is-error");
+        paymentScreenshot.focus();
+        return;
+      }
+
+      const method = depositMethods[state.depositIndex];
+      const updatedBalance = getWalletBalance() + amount;
+      const updatedDeposits = Number(localStorage.getItem("cardvaultTotalDeposits") || "0") + amount;
+      localStorage.setItem("cardvaultWalletBalance", String(updatedBalance));
+      localStorage.setItem("cardvaultTotalDeposits", String(updatedDeposits));
+      renderAccountNav();
+      proofStatus.textContent = `Proof submitted for ${method.name} payment of $${amount.toFixed(2)}. Wallet balance: $${updatedBalance.toFixed(2)}.`;
+      proofStatus.classList.add("is-success");
+      proofForm.reset();
+      uploadText.textContent = "Upload screenshot";
+      proofPreview.classList.remove("is-visible");
+      proofImage.removeAttribute("src");
+    });
+
+    renderAccountNav();
+    renderDeposit();
+  </script>
+  <a class="whatsapp-float" href="http://wa.me/923390155024" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M16.02 3.2A12.67 12.67 0 0 0 5.05 22.2L3.6 28.8l6.74-1.6A12.65 12.65 0 1 0 16.02 3.2Zm0 22.9c-2 0-3.86-.58-5.43-1.58l-.39-.24-4 .95.86-3.95-.25-.4a10.2 10.2 0 1 1 9.21 5.22Zm5.64-7.65c-.31-.15-1.83-.9-2.12-1-.28-.11-.49-.15-.69.15-.2.31-.8 1-.98 1.18-.18.2-.36.22-.67.07-.31-.15-1.3-.48-2.48-1.53-.92-.82-1.54-1.83-1.72-2.14-.18-.31-.02-.48.14-.63.14-.14.31-.36.46-.54.15-.18.2-.31.31-.51.1-.2.05-.38-.03-.53-.08-.15-.69-1.66-.95-2.27-.25-.6-.5-.51-.69-.52h-.59c-.2 0-.53.08-.8.38-.28.31-1.06 1.03-1.06 2.51 0 1.48 1.09 2.92 1.24 3.12.15.2 2.13 3.25 5.16 4.56.72.31 1.28.49 1.72.63.72.23 1.38.2 1.9.12.58-.09 1.83-.75 2.09-1.47.26-.72.26-1.34.18-1.47-.08-.13-.28-.21-.59-.36Z"/>
+    </svg>
+  </a>
+</body>
+</html>
+
